@@ -1,1 +1,943 @@
-<!DOCTYPE html><html lang="en"><head>  <meta charset="UTF-8" />  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  <title>Crests - Digimon UP GR Calculator</title>  <script src="https://cdn.tailwindcss.com"></script>  <link rel="preconnect" href="https://fonts.googleapis.com">  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">  <style>    /* Custom Digimon UP Theme Styling */    body {      font-family: 'Inter', sans-serif;      background: linear-gradient(180deg, #071b4a 0%, #0d2b6b 45%, #071b4a 100%);      color: #ffffff;      min-height: 100vh;      overflow-x: hidden;    }    /* Subtle dotted/halftone overlay matching the bottom bar & UI feel */    .bg-dots {      background-image: radial-gradient(rgba(56, 189, 248, 0.16) 1.5px, transparent 1.5px);      background-size: 16px 16px;    }    /* Blueprint grid behind stone tablet */    .blueprint-grid {      background-color: #0b254a;      background-image:        linear-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px),        linear-gradient(90deg, rgba(56, 189, 248, 0.16) 1px, transparent 1px);      background-size: 12px 12px;    }    /* Header text glow */    .header-glow {      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.65), 0 2px 0 rgba(7, 27, 74, 0.9);    }    /* Stylized main game panel */    .crest-card-panel {      background: linear-gradient(180deg, #0e3a78 0%, #0c588e 55%, #0d74a8 100%);      border: 2px solid #38bdf8;      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);    }    /* Glossy game buttons */    .btn-purple {      background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);      border: 2px solid #c4b5fd;      box-shadow: 0 4px 0 #4c1d95, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);    }    .btn-purple:active {      transform: translateY(2px);      box-shadow: 0 2px 0 #4c1d95, 0 3px 8px rgba(0, 0, 0, 0.35);    }    .btn-pink {      background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);      border: 2px solid #fbcfe8;      box-shadow: 0 4px 0 #9d174d, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);    }    .btn-pink:active {      transform: translateY(2px);      box-shadow: 0 2px 0 #9d174d, 0 3px 8px rgba(0, 0, 0, 0.35);    }    .btn-cyan {      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);      border: 2px solid #bae6fd;      box-shadow: 0 4px 0 #075985, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.45);    }    .btn-cyan:active {      transform: translateY(2px);      box-shadow: 0 2px 0 #075985;    }    .btn-navy {      background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);      border: 2px solid #60a5fa;      box-shadow: 0 4px 0 #172554, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);    }    .btn-navy:active {      transform: translateY(2px);      box-shadow: 0 2px 0 #172554;    }    /* Gold-rimmed GR Badge matching screenshot */    .gr-badge {      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 45%, #b45309 100%);      color: #1f2937;      border: 1.5px solid #fef9c3;      box-shadow: 0 2px 6px rgba(0,0,0,0.6), 0 0 8px rgba(251, 191, 36, 0.5);      transform: skewX(-10deg);    }    /* Stone tablet bevel look */    .stone-tablet {      background: linear-gradient(145deg, #b8c7dc 0%, #8ea4c4 55%, #687fa3 100%);      border: 2px solid #dbeafe;      box-shadow: -4px 6px 0 #475569, 0 10px 18px rgba(0,0,0,0.5);    }    /* Progress bar gradient */    .progress-fill {      background: linear-gradient(90deg, #10b981 0%, #22d3ee 100%);      transition: width 0.3s ease;    }    /* Grade glow animations */    .grade-s-plus {      background: linear-gradient(135deg, #fef08a, #f59e0b, #ec4899, #38bdf8);      background-size: 250% 250%;      animation: rainbowShift 3s ease infinite;      box-shadow: 0 0 20px rgba(251, 191, 36, 0.7);      color: #0f172a;    }    @keyframes rainbowShift {      0% { background-position: 0% 50%; }      50% { background-position: 100% 50%; }      100% { background-position: 0% 50%; }    }    /* Custom scrollbar for subtle dark theme */    ::-webkit-scrollbar { width: 6px; height: 6px; }    ::-webkit-scrollbar-track { background: #071b4a; }    ::-webkit-scrollbar-thumb { background: #1e4b8f; border-radius: 9999px; }    /* Hide number input spinners */    input[type=number]::-webkit-inner-spin-button,    input[type=number]::-webkit-outer-spin-button {      -webkit-appearance: none;      margin: 0;    }    input[type=number] {      -moz-appearance: textfield;    }</style></head><body class="bg-dots flex flex-col items-center pb-28">  <!-- Main Mobile-First App Container --><div class="w-full max-w-md mx-auto flex flex-col min-h-screen relative">    <!-- Top Header Bar matching Digimon UP -->    <header class="sticky top-0 z-30 bg-[#0b2e73]/95 backdrop-blur-md border-b-2 border-[#38bdf8]/70 shadow-lg px-4 py-3 flex items-center justify-between">      <div class="flex items-center gap-2">        <h1 class="text-2xl font-black tracking-wide header-glow text-white">Crests</h1>        <button id="infoBtn" type="button" aria-label="Formula & Notes"          class="w-6 h-6 rounded-full bg-sky-400 border-2 border-white text-[#071b4a] font-black text-xs flex items-center justify-center shadow hover:bg-sky-300 transition active:scale-95">          i        </button>      </div>      <button id="detailsBtn" type="button"        class="btn-navy text-white text-xs font-bold px-4 py-1.5 rounded-lg tracking-wide">        Details      </button>    </header>    <!-- Blue Decorative Notch matching UI -->    <div class="flex justify-center -mt-[2px] mb-3">      <div class="w-36 h-4 bg-gradient-to-b from-[#1e88e5] to-[#0d47a1] border-x-2 border-b-2 border-[#60a5fa] rounded-b-xl flex items-center justify-center shadow-md">        <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[5px] border-t-white"></div>      </div>    </div>    <!-- Main Scrollable Content -->    <main class="px-3 flex-1 flex flex-col gap-3">      <!-- Crest Selector Grid (Exact 2-Row Digimon UP layout) -->      <section aria-label="Crest Selector" class="flex flex-col items-center gap-2">        <!-- Row 1: 6 crests (Courage, Love, Purity, Hope, Kindness, Fate) -->        <div id="crestRow1" class="flex items-center justify-center gap-2 w-full"></div>        <!-- Row 2: 5 crests (Friendship, Knowledge, Sincerity, Light, Miracles) -->        <div id="crestRow2" class="flex items-center justify-center gap-2 w-full"></div>      </section>      <!-- Main Crest Card -->      <section class="crest-card-panel rounded-2xl p-3.5 relative overflow-hidden">        <!-- Top Half: Stone Tablet + Title/Level/Progress -->        <div class="flex items-center gap-3.5 mb-3">          <!-- Left: Blueprint Box with GR Badge & Stone Tablet -->          <div class="blueprint-grid relative w-24 h-24 rounded-xl border-2 border-[#38bdf8]/80 flex items-center justify-center shrink-0 shadow-inner">            <!-- Gold-rimmed GR badge -->            <div class="gr-badge absolute top-1 left-1 px-1.5 py-0.5 rounded text-[11px] font-black leading-none z-10 tracking-tighter">              GR            </div>            <!-- Stone Tablet -->            <div class="stone-tablet w-16 h-[72px] rounded-md flex items-center justify-center transform -rotate-3">              <div id="tabletIconContainer" class="w-11 h-11 flex items-center justify-center"></div>            </div>          </div>          <!-- Right: Crest Name, Level Input, Progress Bar -->          <div class="flex-1 min-w-0">            <h2 id="crestTitle" class="text-lg font-extrabold text-cyan-200 drop-shadow leading-tight truncate">              Crest of Courage            </h2>            <!-- Level Input -->            <div class="flex items-center gap-2 mt-1.5">              <label for="crestLevelInput" class="text-xs font-bold text-white/90">Lv.</label>              <input id="crestLevelInput" type="number" min="0" max="100" step="1" value="0"                class="w-16 bg-[#071b4a]/80 border border-sky-400/80 rounded-md px-2 py-0.5 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-cyan-300" />              <span id="rollTypeBadge" class="ml-auto text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/60">                UP (Max 4.4%)              </span>            </div>            <!-- Progress Bar showing % of max possible roll -->            <div class="mt-2.5">              <div class="relative w-full h-5 bg-[#06183d] border border-sky-400/60 rounded-full overflow-hidden shadow-inner">                <div id="progressFill" class="progress-fill h-full rounded-full" style="width: 0%;"></div>                <div id="progressText" class="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">                  0.0% of max                </div>              </div>            </div>          </div>        </div>        <!-- White Pill Section: Possible Third Stat Dropdown -->        <div class="bg-slate-100 rounded-xl px-3 py-2 mb-2.5 shadow-inner border border-white">          <label for="statSelect" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5">            Possible Third Stat          </label>          <select id="statSelect"            class="w-full bg-transparent text-[#0f172a] font-bold text-sm focus:outline-none cursor-pointer">            <!-- Dynamically populated -->          </select>        </div>        <!-- Blue Pill Section: Third Stat Value (%) Input -->        <div class="bg-[#1b74d6]/90 rounded-xl px-3 py-2 mb-3 border border-sky-300/80 shadow-inner flex items-center justify-between gap-2">          <div class="flex flex-col">            <label for="statValueInput" class="text-[11px] font-extrabold text-sky-100 leading-tight">              Third Stat Value (%)            </label>            <span class="text-[10px] text-sky-200/80">Displayed in-game %</span>          </div>          <div class="flex items-center gap-1 bg-[#071b4a]/70 border border-sky-300/70 rounded-lg px-2.5 py-1">            <input id="statValueInput" type="number" min="0" step="0.001" placeholder="39.200"              class="w-24 bg-transparent text-right text-base font-black text-white placeholder-sky-300/40 focus:outline-none" />            <span class="text-sm font-extrabold text-cyan-300">%</span>          </div>        </div>        <!-- Action Buttons: Purple Calculate & Pink Reset -->        <div class="flex items-center gap-3">          <button id="calculateBtn" type="button"            class="btn-purple flex-1 py-2.5 rounded-xl font-extrabold text-sm text-white tracking-wide">            Calculate          </button>          <button id="resetBtn" type="button"            class="btn-pink flex-1 py-2.5 rounded-xl font-extrabold text-sm text-white tracking-wide">            Reset          </button>        </div>      </section>      <!-- Grade & Roll Analysis Result Card -->      <section id="resultPanel" class="bg-[#09245e]/95 border-2 border-[#38bdf8]/80 rounded-2xl p-3.5 shadow-xl">        <div id="resultEmpty" class="text-center py-3 text-sky-200/75 text-xs font-medium">          Enter your crest's <span class="text-white font-bold">Third Stat Value (%)</span> above or pick a screenshot example below to see your grade.        </div>        <div id="resultContent" class="hidden">          <div class="flex items-center justify-between gap-3">            <!-- Grade Badge -->            <div class="flex items-center gap-3">              <div id="gradeBadge" class="w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-black border-2 border-white/80 shadow-lg shrink-0">                <span id="gradeLetter" class="text-2xl leading-none">A</span>                <span id="gradeLabelShort" class="text-[9px] uppercase tracking-wider mt-0.5">Strong</span>              </div>              <div>                <div class="flex items-center gap-1.5 flex-wrap">                  <span id="gradeTierText" class="text-base font-black text-white uppercase tracking-wide">Strong</span>                  <span id="rareTag" class="hidden text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-400 text-slate-900">                    Exceptionally Rare                  </span>                </div>                <p id="baseRollSummary" class="text-xs text-sky-200 font-semibold mt-0.5">                  Original Roll: <span class="text-cyan-300 font-black">3.600%</span>                </p>                <p id="formulaBreakdown" class="text-[11px] text-sky-300/80 font-mono mt-0.5">                  39.6 ÷ (10 + 1) = 3.600%                </p>              </div>            </div>            <!-- % of Max Pill -->            <div class="text-right shrink-0">              <div id="pctOfMaxBig" class="text-xl font-black text-emerald-300 leading-none">81.8%</div>              <div id="pctOfMaxSub" class="text-[10px] font-bold text-sky-200/80 mt-0.5">of 4.40% max</div>            </div>          </div>          <!-- Closest Tier Match Info -->          <div class="mt-3 pt-2.5 border-t border-sky-400/25 flex flex-wrap items-center justify-between gap-2 text-[11px]">            <span id="tierMatchText" class="text-sky-200">              Closest Tier: <strong class="text-white">3.60%</strong>            </span>            <span id="unverifiedTag" class="hidden text-amber-300 font-semibold">              *RESIST tiers are unverified community values            </span>          </div>          <!-- Deviation Warning -->          <div id="deviationWarning" class="hidden mt-2 bg-amber-500/20 border border-amber-400/70 rounded-lg px-2.5 py-1.5 text-[11px] text-amber-100">            ⚠️ This calculated roll deviates slightly from the known 10 tier values. Double-check your Crest Level and displayed Third Stat %.          </div>        </div>      </section>      <!-- Subtle Reminder Banner -->      <div class="bg-[#06183d]/90 border border-amber-400/45 rounded-xl px-3 py-2 flex items-start gap-2 text-[11px] text-amber-100/95 shadow">        <span class="text-sm leading-none mt-0.5">💡</span>        <p class="leading-snug">          <strong class="text-amber-300">Important:</strong> A high roll on a useless stat is still a useless stat. Prioritize the effect you need before chasing perfect numbers.        </p>      </div>      <!-- Saved History Panel (persisted in localStorage) -->      <section class="bg-[#09245e]/90 border-2 border-[#38bdf8]/50 rounded-2xl p-3 mb-2">        <div class="flex items-center justify-between mb-2">          <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-200 flex items-center gap-1.5">            Saved History            <span id="historyCount" class="bg-sky-500/30 text-sky-100 px-1.5 py-0.5 rounded-full text-[10px]">0</span>          </h3>          <button id="clearHistoryBtn" type="button"            class="text-[10px] font-bold text-pink-300 hover:text-pink-200 underline hidden">            Clear All          </button>        </div>        <div id="historyList" class="flex flex-col gap-2 max-h-64 overflow-y-auto pr-0.5">          <p class="text-center text-xs text-sky-300/60 py-3">            No crests saved yet. Calculate a roll and tap <strong>Save to History</strong> below to compare!          </p>        </div>      </section>    </main>    <!-- Bottom Fixed Action Bar matching Digimon UP -->    <footer class="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">      <div class="w-full max-w-md bg-[#06183d]/95 backdrop-blur-md border-t-2 border-[#38bdf8]/70 px-3 py-2.5 flex items-center gap-2.5 pointer-events-auto shadow-[0_-6px_20px_rgba(0,0,0,0.5)]">        <button id="saveHistoryBtn" type="button"          class="btn-cyan flex-1 py-2.5 rounded-xl font-extrabold text-sm text-white tracking-wide">          Save to History        </button>        <button id="rollTableBtn" type="button"          class="btn-navy flex-1 py-2.5 rounded-xl font-extrabold text-sm text-white tracking-wide">          Roll Table        </button>      </div>    </footer></div>  <!-- Toast Notification --><div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-500 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-full shadow-xl border-2 border-white opacity-0 pointer-events-none transition-opacity duration-200">    Saved to History!  </div>  <!-- Modal: Info / Formula & Notes --><div id="infoModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">    <div class="bg-[#0b2b6b] border-2 border-sky-400 rounded-2xl w-full max-w-sm max-h-[85vh] overflow-y-auto shadow-2xl p-4 relative">      <div class="flex items-center justify-between border-b border-sky-400/30 pb-2 mb-3">        <h2 class="text-base font-black text-cyan-200">Formula & Notes</h2>        <button data-close-modal="infoModal" type="button" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>      </div>      <div class="space-y-3 text-xs text-sky-100 leading-relaxed">        <p>The third stat on a fused <strong>GR Crest</strong> increases every time you level it up. To find out how good the original roll was, undo the levelling:</p>        <div class="bg-[#071b4a] border border-sky-400/50 rounded-xl p-2.5 font-mono text-center text-cyan-300 font-bold">          Displayed Third Stat ÷ (Crest Level + 1) = Original Roll        </div>        <div class="bg-[#071b4a]/60 rounded-xl p-2.5 space-y-1.5">          <div class="font-bold text-white">Examples:</div>          <p>• Level 10 Crest with 39.6% bonus:<br><span class="font-mono text-emerald-300">39.6 ÷ 11 = 3.60% original roll</span></p>          <p>• Level 20 Crest with 50.4% bonus:<br><span class="font-mono text-emerald-300">50.4 ÷ 21 = 2.40% original roll</span></p>        </div>        <p><strong class="text-amber-300">Rarity Note:</strong> The <span class="font-bold">2.00% / 4.00%</span> and <span class="font-bold">2.20% / 4.40%</span> rolls are exceptionally rare.</p>        <p><strong class="text-amber-300">Unverified RESIST:</strong> The 10 RESIST tiers are unverified community values because fewer players use RESIST stats.</p>      </div>    </div>  </div>  <!-- Modal: Details / Full Roll Tier Reference Table --><div id="tableModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">    <div class="bg-[#0b2b6b] border-2 border-sky-400 rounded-2xl w-full max-w-sm max-h-[85vh] overflow-y-auto shadow-2xl p-4">      <div class="flex items-center justify-between border-b border-sky-400/30 pb-2 mb-3">        <h2 class="text-base font-black text-cyan-200">GR Roll Tier Table</h2>        <button data-close-modal="tableModal" type="button" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>      </div>      <table class="w-full text-left border-collapse text-xs">        <thead>          <tr class="border-b border-sky-400/40 text-sky-200">            <th class="py-1.5 px-1">UP</th>            <th class="py-1.5 px-1">RESIST*</th>            <th class="py-1.5 px-1 text-right">% Max</th>            <th class="py-1.5 px-1 text-right">Grade</th>          </tr>        </thead>        <tbody id="tierTableBody" class="divide-y divide-sky-400/15"></tbody>      </table>      <p class="text-[10px] text-amber-200/90 mt-3 leading-snug">        *RESIST values are unverified community tiers. Percentage of max is calculated as <span class="font-mono">Original Roll ÷ Max × 100</span>.      </p>    </div></div><script>    // =========================================================================    // DATA: Exact Crest Types, Colors, Possible Stats & SVG Icons    // =========================================================================    const CRESTS = [      {        id: 'courage',        name: 'Courage',        color: '#f97316', // Orange        row: 1,        stats: [          { name: 'Normal Attack Damage UP', type: 'UP', max: 4.4 },          { name: 'Normal Attack Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Combo Damage UP', type: 'UP', max: 4.4 },          { name: 'Combo Damage RESIST', type: 'RESIST', max: 2.2 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <g fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round">            <path d="M32 6 L36 16 L28 16 Z"/>            <path d="M32 58 L36 48 L28 48 Z"/>            <path d="M6 32 L16 28 L16 36 Z"/>            <path d="M58 32 L48 28 L48 36 Z"/>            <path d="M13 13 L22 17 L17 22 Z"/>            <path d="M51 51 L42 47 L47 42 Z"/>            <path d="M51 13 L47 22 L42 17 Z"/>            <path d="M13 51 L17 42 L22 47 Z"/>          </g>          <circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="5"/>          <circle cx="32" cy="32" r="5" fill="currentColor"/>        </svg>`      },      {        id: 'love',        name: 'Love',        color: '#ef4444', // Red        row: 1,        stats: [          { name: 'Skill Damage UP', type: 'UP', max: 4.4 },          { name: 'Skill Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Support Damage UP', type: 'UP', max: 4.4 },          { name: 'Support Damage RESIST', type: 'RESIST', max: 2.2 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <path d="M32 54 C14 40 8 28 12 18 C15 11 24 9 32 18 C40 9 49 11 52 18 C56 28 50 40 32 54 Z" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"/>          <circle cx="24" cy="24" r="3.5" fill="currentColor"/>          <path d="M32 28 C37 22 44 26 40 33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>        </svg>`      },      {        id: 'purity',        name: 'Purity',        color: '#84cc16', // Green/lime        row: 1,        stats: [          { name: 'Normal Attack Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Combo Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Counterattack Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Critical Damage RESIST', type: 'RESIST', max: 2.2 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <path d="M32 8 C32 8 14 28 14 40 C14 50 22 57 32 57 C42 57 50 50 50 40 C50 28 32 8 32 8 Z" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"/>          <circle cx="32" cy="41" r="6" fill="currentColor"/>        </svg>`      },      {        id: 'hope',        name: 'Hope',        color: '#facc15', // Yellow/amber        row: 1,        stats: [          { name: 'Counterattack Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Critical Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Skill Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Support Damage RESIST', type: 'RESIST', max: 2.2 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <g stroke="currentColor" stroke-width="3.5" stroke-linecap="round">            <line x1="32" y1="6" x2="32" y2="12"/>            <line x1="18" y1="12" x2="22" y2="16"/>            <line x1="46" y1="12" x2="42" y2="16"/>            <line x1="13" y1="24" x2="19" y2="24"/>            <line x1="51" y1="24" x2="45" y2="24"/>          </g>          <circle cx="32" cy="22" r="5" fill="currentColor"/>          <path d="M22 30 H42 L48 54 H16 Z" fill="currentColor"/>          <path d="M28 54 V46 M36 54 V46" stroke="#0b254a" stroke-width="3"/>        </svg>`      },      {        id: 'kindness',        name: 'Kindness',        color: '#f472b6', // Pink/rosebud        row: 1,        stats: [          { name: 'Counterattack Damage UP', type: 'UP', max: 4.4 },          { name: 'Counterattack Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Critical Damage UP', type: 'UP', max: 4.4 },          { name: 'Critical Damage RESIST', type: 'RESIST', max: 2.2 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <path d="M32 56 C18 46 14 34 18 22 C22 10 38 8 44 18 C48 26 42 36 32 36 C25 36 22 30 26 24 C29 20 35 21 36 25" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>          <path d="M28 54 C38 48 46 38 44 28" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>        </svg>`      },      {        id: 'fate',        name: 'Fate',        color: '#eab308', // Golden-yellow infinity        row: 1,        stats: [          { name: 'Normal Attack Damage UP', type: 'UP', max: 4.4 },          { name: 'Combo Damage UP', type: 'UP', max: 4.4 },          { name: 'Skill Damage UP', type: 'UP', max: 4.4 },          { name: 'Support Damage UP', type: 'UP', max: 4.4 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <path d="M18 42 C10 42 8 34 10 26 C12 18 22 18 28 28 L36 36 C42 46 52 46 54 38 C56 30 54 22 46 22 C38 22 32 32 32 32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>          <circle cx="19" cy="30" r="3" fill="currentColor"/>          <circle cx="45" cy="34" r="3" fill="currentColor"/>        </svg>`      },      {        id: 'friendship',        name: 'Friendship',        color: '#38bdf8', // Cyan/light-blue        row: 2,        stats: [          { name: 'Counterattack Damage UP', type: 'UP', max: 4.4 },          { name: 'Counterattack Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Critical Damage UP', type: 'UP', max: 4.4 },          { name: 'Critical Damage RESIST', type: 'RESIST', max: 2.2 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <path d="M8 32 H18 M46 32 H56" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>          <path d="M18 32 C18 21 24 16 32 16 C40 16 46 21 46 32 C46 43 40 48 32 48 C24 48 18 43 18 32 Z" fill="none" stroke="currentColor" stroke-width="5"/>          <path d="M24 32 C24 26 32 26 32 32 C32 38 40 38 40 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>          <circle cx="27" cy="28" r="2.2" fill="currentColor"/>          <circle cx="37" cy="36" r="2.2" fill="currentColor"/>        </svg>`      },      {        id: 'knowledge',        name: 'Knowledge',        color: '#c084fc', // Purple/lavender        row: 2,        stats: [          { name: 'Normal Attack Damage UP', type: 'UP', max: 4.4 },          { name: 'Combo Damage UP', type: 'UP', max: 4.4 },          { name: 'Counterattack Damage UP', type: 'UP', max: 4.4 },          { name: 'Critical Damage UP', type: 'UP', max: 4.4 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <circle cx="20" cy="32" r="10" fill="none" stroke="currentColor" stroke-width="5.5"/>          <circle cx="20" cy="32" r="3.5" fill="currentColor"/>          <line x1="30" y1="32" x2="48" y2="32" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>          <circle cx="48" cy="32" r="7" fill="none" stroke="currentColor" stroke-width="5.5"/>        </svg>`      },      {        id: 'sincerity',        name: 'Sincerity',        color: '#cbd5e1', // Silver/grey        row: 2,        stats: [          { name: 'Normal Attack Damage UP', type: 'UP', max: 4.4 },          { name: 'Combo Damage UP', type: 'UP', max: 4.4 },          { name: 'Skill Damage UP', type: 'UP', max: 4.4 },          { name: 'Support Damage UP', type: 'UP', max: 4.4 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <path d="M27 10 H37 V26 H48 V16 H54 V48 H48 V38 H37 V54 H27 V38 H16 V48 H10 V16 H16 V26 H27 Z" fill="currentColor"/>        </svg>`      },      {        id: 'light',        name: 'Light',        color: '#f9a8d4', // Pink-white 8-point star        row: 2,        stats: [          { name: 'Counterattack Damage UP', type: 'UP', max: 4.4 },          { name: 'Critical Damage UP', type: 'UP', max: 4.4 },          { name: 'Skill Damage RESIST', type: 'RESIST', max: 2.2 },          { name: 'Support Damage RESIST', type: 'RESIST', max: 2.2 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <g stroke="currentColor" stroke-width="4.5" stroke-linecap="round">            <line x1="32" y1="6" x2="32" y2="58"/>            <line x1="6" y1="32" x2="58" y2="32"/>            <line x1="13" y1="13" x2="51" y2="51"/>            <line x1="51" y1="13" x2="13" y2="51"/>          </g>          <circle cx="32" cy="32" r="9" fill="#0b254a" stroke="currentColor" stroke-width="4"/>          <circle cx="32" cy="32" r="3.5" fill="currentColor"/>        </svg>`      },      {        id: 'miracles',        name: 'Miracles',        color: '#fde047', // Gold/yellow winged M        row: 2,        stats: [          { name: 'Normal Attack Damage UP', type: 'UP', max: 4.4 },          { name: 'Combo Damage UP', type: 'UP', max: 4.4 },          { name: 'Counterattack Damage UP', type: 'UP', max: 4.4 },          { name: 'Critical Damage UP', type: 'UP', max: 4.4 }        ],        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">          <path d="M32 10 L38 22 L32 30 L26 22 Z" fill="currentColor"/>          <path d="M12 22 L28 36 L22 44 L10 34 Z" fill="currentColor"/>          <path d="M52 22 L36 36 L42 44 L54 34 Z" fill="currentColor"/>          <path d="M18 46 L26 38 L32 48 L38 38 L46 46 L32 56 Z" fill="currentColor"/>        </svg>`      }    ];    // 10 Possible Original Rolls    const UP_TIERS = [2.40, 2.64, 2.80, 3.08, 3.20, 3.52, 3.60, 3.96, 4.00, 4.40];    const RESIST_TIERS = [1.20, 1.32, 1.40, 1.54, 1.60, 1.76, 1.80, 1.98, 2.00, 2.20];    // App State    let selectedCrestId = 'courage';    let lastResult = null;    const STORAGE_KEY = 'digimon_up_gr_crest_history_v1';    // DOM Elements    const crestRow1 = document.getElementById('crestRow1');    const crestRow2 = document.getElementById('crestRow2');    const tabletIconContainer = document.getElementById('tabletIconContainer');    const crestTitle = document.getElementById('crestTitle');    const crestLevelInput = document.getElementById('crestLevelInput');    const statSelect = document.getElementById('statSelect');    const statValueInput = document.getElementById('statValueInput');    const rollTypeBadge = document.getElementById('rollTypeBadge');    const progressFill = document.getElementById('progressFill');    const progressText = document.getElementById('progressText');    const calculateBtn = document.getElementById('calculateBtn');    const resetBtn = document.getElementById('resetBtn');    const saveHistoryBtn = document.getElementById('saveHistoryBtn');    const rollTableBtn = document.getElementById('rollTableBtn');    const detailsBtn = document.getElementById('detailsBtn');    const infoBtn = document.getElementById('infoBtn');    const resultEmpty = document.getElementById('resultEmpty');    const resultContent = document.getElementById('resultContent');    const gradeBadge = document.getElementById('gradeBadge');    const gradeLetter = document.getElementById('gradeLetter');    const gradeLabelShort = document.getElementById('gradeLabelShort');    const gradeTierText = document.getElementById('gradeTierText');    const rareTag = document.getElementById('rareTag');    const baseRollSummary = document.getElementById('baseRollSummary');    const formulaBreakdown = document.getElementById('formulaBreakdown');    const pctOfMaxBig = document.getElementById('pctOfMaxBig');    const pctOfMaxSub = document.getElementById('pctOfMaxSub');    const tierMatchText = document.getElementById('tierMatchText');    const unverifiedTag = document.getElementById('unverifiedTag');    const deviationWarning = document.getElementById('deviationWarning');    const historyList = document.getElementById('historyList');    const historyCount = document.getElementById('historyCount');    const clearHistoryBtn = document.getElementById('clearHistoryBtn');    const toast = document.getElementById('toast');    // =========================================================================    // GRADING & FORMULA LOGIC    // =========================================================================    function getGradeInfo(baseRoll, type) {      // Normalize to UP scale for unified threshold checks      const equivUp = type === 'RESIST' ? baseRoll * 2 : baseRoll;      if (equivUp >= 4.30) {        return {          letter: 'S+',          label: 'Maximum Possible',          short: 'Perfect',          rare: true,          badgeClass: 'grade-s-plus'        };      }      if (equivUp >= 3.99) {        return {          letter: 'S',          label: 'Excellent',          short: 'Excellent',          rare: true,          badgeClass: 'bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950 shadow-[0_0_16px_rgba(251,191,36,0.65)]'        };      }      if (equivUp >= 3.56) {        return {          letter: 'A',          label: 'Strong',          short: 'Strong',          rare: false,          badgeClass: 'bg-gradient-to-br from-cyan-300 to-blue-600 text-white shadow-[0_0_14px_rgba(56,189,248,0.55)]'        };      }      if (equivUp >= 3.00) {        return {          letter: 'B',          label: 'Decent',          short: 'Decent',          rare: false,          badgeClass: 'bg-gradient-to-br from-emerald-300 to-green-600 text-white shadow-[0_0_12px_rgba(52,211,153,0.45)]'        };      }      if (equivUp >= 2.55) {        return {          letter: 'C',          label: 'Low',          short: 'Low',          rare: false,          badgeClass: 'bg-gradient-to-br from-orange-300 to-orange-600 text-white shadow-[0_0_12px_rgba(251,146,60,0.4)]'        };      }      return {        letter: 'D',        label: 'Lowest Possible',        short: 'Lowest',        rare: false,        badgeClass: 'bg-gradient-to-br from-rose-400 to-red-700 text-white shadow-[0_0_12px_rgba(244,63,94,0.4)]'      };    }    function findClosestTier(value, tiers) {      let closest = tiers[0];      let minDiff = Math.abs(value - closest);      for (let i = 1; i < tiers.length; i++) {        const diff = Math.abs(value - tiers[i]);        if (diff < minDiff) {          minDiff = diff;          closest = tiers[i];        }      }      return { closest, diff: minDiff };    }    // =========================================================================    // RENDERING FUNCTIONS    // =========================================================================    function renderCrestSelector() {      crestRow1.innerHTML = '';      crestRow2.innerHTML = '';      CRESTS.forEach(crest => {        const isActive = crest.id === selectedCrestId;        const btn = document.createElement('button');        btn.type = 'button';        btn.title = `Crest of ${crest.name}`;        btn.setAttribute('aria-label', `Select Crest of ${crest.name}`);        btn.className = `w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center p-2 transition-all duration-150 ${          isActive            ? 'bg-[#0f3c84] scale-105'            : 'bg-[#071f4d]/90 border border-slate-600/60 opacity-75 hover:opacity-100'        }`;        if (isActive) {          btn.style.border = `2.5px solid ${crest.color}`;          btn.style.boxShadow = `0 0 12px ${crest.color}99, inset 0 0 8px ${crest.color}44`;        }        btn.style.color = crest.color;        btn.innerHTML = crest.svg;        btn.addEventListener('click', () => selectCrest(crest.id));        if (crest.row === 1) {          crestRow1.appendChild(btn);        } else {          crestRow2.appendChild(btn);        }      });    }    function selectCrest(crestId, preferredStatName = null) {      selectedCrestId = crestId;      const crest = CRESTS.find(c => c.id === crestId);      if (!crest) return;      renderCrestSelector();      // Update Card Header & Stone Tablet Icon      crestTitle.textContent = `Crest of ${crest.name}`;      tabletIconContainer.style.color = crest.color;      tabletIconContainer.style.filter = `drop-shadow(0 0 6px ${crest.color})`;      tabletIconContainer.innerHTML = crest.svg;      // Populate stat dropdown strictly for selected crest      statSelect.innerHTML = '';      crest.stats.forEach(stat => {        const opt = document.createElement('option');        opt.value = stat.name;        opt.textContent = stat.name;        opt.dataset.type = stat.type;        opt.dataset.max = stat.max;        statSelect.appendChild(opt);      });      if (preferredStatName) {        statSelect.value = preferredStatName;      }      updateRollTypeBadge();      calculateRoll();    }    function updateRollTypeBadge() {      const opt = statSelect.selectedOptions[0];      if (!opt) return;      const type = opt.dataset.type;      const max = Number(opt.dataset.max).toFixed(1);      if (type === 'UP') {        rollTypeBadge.textContent = `UP (Max ${max}%)`;        rollTypeBadge.className = 'ml-auto text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/60';      } else {        rollTypeBadge.textContent = `RESIST (Max ${max}%)`;        rollTypeBadge.className = 'ml-auto text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 border border-cyan-300/60';      }    }    function calculateRoll() {      const crest = CRESTS.find(c => c.id === selectedCrestId);      const opt = statSelect.selectedOptions[0];      if (!crest || !opt) return;      const levelRaw = parseFloat(crestLevelInput.value);      const level = Number.isNaN(levelRaw) || levelRaw < 0 ? 0 : Math.floor(levelRaw);      const valueRaw = parseFloat(statValueInput.value);      if (Number.isNaN(valueRaw) || valueRaw <= 0) {        lastResult = null;        resultEmpty.classList.remove('hidden');        resultContent.classList.add('hidden');        progressFill.style.width = '0%';        progressText.textContent = '0.0% of max';        return;      }      const type = opt.dataset.type;      const maxRoll = parseFloat(opt.dataset.max);      const tiers = type === 'UP' ? UP_TIERS : RESIST_TIERS;      // Exact Formula: Displayed third stat ÷ (Crest level + 1) = original roll      const baseRoll = valueRaw / (level + 1);      const pctOfMax = (baseRoll / maxRoll) * 100;      const clampedPct = Math.max(0, Math.min(100, pctOfMax));      const { closest, diff } = findClosestTier(baseRoll, tiers);      const grade = getGradeInfo(closest, type);      const isDeviating = diff > (type === 'UP' ? 0.04 : 0.025);      // Update Progress Bar      progressFill.style.width = `${clampedPct.toFixed(1)}%`;      progressText.textContent = `${pctOfMax.toFixed(1)}% of max`;      // Update Result Panel      resultEmpty.classList.add('hidden');      resultContent.classList.remove('hidden');      gradeBadge.className = `w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-black border-2 border-white/80 shrink-0 ${grade.badgeClass}`;      gradeLetter.textContent = grade.letter;      gradeLabelShort.textContent = grade.short;      gradeTierText.textContent = grade.label;      rareTag.classList.toggle('hidden', !grade.rare);      baseRollSummary.innerHTML = `Original Roll: <span class="text-cyan-300 font-black">${baseRoll.toFixed(3)}%</span>`;      formulaBreakdown.textContent = `${valueRaw} ÷ (${level} + 1) = ${baseRoll.toFixed(3)}%`;      pctOfMaxBig.textContent = `${pctOfMax.toFixed(1)}%`;      pctOfMaxSub.textContent = `of ${maxRoll.toFixed(2)}% max`;      tierMatchText.innerHTML = `Closest Tier: <strong class="text-white">${closest.toFixed(2)}%</strong>`;      unverifiedTag.classList.toggle('hidden', type !== 'RESIST');      deviationWarning.classList.toggle('hidden', !isDeviating);      lastResult = {        id: (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),        crestId: crest.id,        crestName: crest.name,        crestColor: crest.color,        level,        statName: opt.value,        type,        displayedValue: valueRaw,        baseRoll,        closestTier: closest,        pctOfMax,        gradeLetter: grade.letter,        gradeLabel: grade.label,        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })      };    }    function renderTierTable() {      const tbody = document.getElementById('tierTableBody');      tbody.innerHTML = '';      for (let i = UP_TIERS.length - 1; i >= 0; i--) {        const up = UP_TIERS[i];        const res = RESIST_TIERS[i];        const pct = ((up / 4.4) * 100).toFixed(1).replace(/\.0$/, '');        const grade = getGradeInfo(up, 'UP');        const tr = document.createElement('tr');        tr.className = 'hover:bg-white/5';        tr.innerHTML = `          <td class="py-1.5 px-1 font-bold text-white">${up.toFixed(2)}%</td>          <td class="py-1.5 px-1 font-semibold text-cyan-200">${res.toFixed(2)}%</td>          <td class="py-1.5 px-1 text-right font-mono text-emerald-300">${pct}%</td>          <td class="py-1.5 px-1 text-right">            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-black ${grade.badgeClass}">              ${grade.letter}            </span>          </td>        `;        tbody.appendChild(tr);      }    }    // =========================================================================    // LOCALSTORAGE HISTORY    // =========================================================================    function getHistory() {      try {        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');      } catch {        return [];      }    }    function saveHistory(items) {      try {        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));      } catch (e) {        console.error('Failed to save history', e);      }    }    function renderHistory() {      const items = getHistory();      historyCount.textContent = items.length;      clearHistoryBtn.classList.toggle('hidden', items.length === 0);      if (items.length === 0) {        historyList.innerHTML = `          <p class="text-center text-xs text-sky-300/60 py-3">            No crests saved yet. Calculate a roll and tap <strong>Save to History</strong> below to compare!          </p>        `;        return;      }      historyList.innerHTML = '';      items.forEach(item => {        const crest = CRESTS.find(c => c.id === item.crestId);        const grade = getGradeInfo(item.closestTier, item.type);        const row = document.createElement('div');        row.className = 'bg-[#071b4a]/90 border border-sky-400/35 rounded-xl p-2.5 flex items-center gap-2.5';        row.innerHTML = `          <div class="w-9 h-9 rounded-lg blueprint-grid border border-sky-400/50 p-1.5 shrink-0 flex items-center justify-center" style="color:${item.crestColor}">            ${crest ? crest.svg : ''}          </div>          <div class="flex-1 min-w-0">            <div class="flex items-center gap-1.5">              <span class="text-xs font-extrabold text-white truncate">${item.crestName}</span>              <span class="text-[10px] font-bold text-sky-300">Lv.${item.level}</span>            </div>            <div class="text-[10px] text-cyan-200 truncate">${item.statName}</div>            <div class="text-[10px] text-sky-300/80 font-mono">              ${item.displayedValue.toFixed(3)}% → <strong class="text-emerald-300">${item.baseRoll.toFixed(2)}%</strong> (${item.pctOfMax.toFixed(1)}%)            </div>          </div>          <div class="flex items-center gap-2 shrink-0">            <span class="w-9 h-9 rounded-lg flex items-center justify-center font-black text-xs ${grade.badgeClass}">              ${item.gradeLetter}            </span>            <button data-delete-id="${item.id}" type="button" aria-label="Delete entry"              class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 text-xs font-bold flex items-center justify-center border border-rose-400/40">              ✕            </button>          </div>        `;        const deleteBtn = row.querySelector('[data-delete-id]');        deleteBtn.addEventListener('click', (e) => {          e.stopPropagation();          const targetId = String(deleteBtn.dataset.deleteId);          const updated = getHistory().filter(i => String(i.id) !== targetId);          saveHistory(updated);          renderHistory();        });        historyList.appendChild(row);      });    }    function showToast(msg) {      toast.textContent = msg;      toast.classList.remove('opacity-0');      setTimeout(() => toast.classList.add('opacity-0'), 1800);    }    // =========================================================================    // MODAL HELPERS    // =========================================================================    function openModal(id) {      const el = document.getElementById(id);      if (el) {        el.classList.remove('hidden');        el.classList.add('flex');      }    }    function closeModal(id) {      const el = document.getElementById(id);      if (el) {        el.classList.add('hidden');        el.classList.remove('flex');      }    }    // =========================================================================    // EVENT LISTENERS    // =========================================================================    statSelect.addEventListener('change', () => {      updateRollTypeBadge();      calculateRoll();    });    crestLevelInput.addEventListener('input', calculateRoll);    statValueInput.addEventListener('input', calculateRoll);    calculateBtn.addEventListener('click', calculateRoll);    resetBtn.addEventListener('click', () => {      crestLevelInput.value = 0;      statValueInput.value = '';      calculateRoll();    });    saveHistoryBtn.addEventListener('click', () => {      if (!lastResult) {        showToast('Enter a stat value first!');        return;      }      const items = getHistory();      items.unshift(lastResult);      saveHistory(items.slice(0, 50)); // Keep up to 50 entries      renderHistory();      showToast('Saved to History!');    });    clearHistoryBtn.addEventListener('click', () => {      saveHistory([]);      renderHistory();    });    infoBtn.addEventListener('click', () => openModal('infoModal'));    detailsBtn.addEventListener('click', () => openModal('tableModal'));    rollTableBtn.addEventListener('click', () => openModal('tableModal'));    document.querySelectorAll('[data-close-modal]').forEach(btn => {      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));    });    // Close modal on backdrop tap    ['infoModal', 'tableModal'].forEach(id => {      const el = document.getElementById(id);      el.addEventListener('click', (e) => {        if (e.target === el) closeModal(id);      });    });    // Initialize App    renderTierTable();    renderHistory();    selectCrest('courage');</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crests - Digimon UP GR Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* Custom Digimon UP Theme Styling */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(180deg, #071b4a 0%, #0d2b6b 45%, #071b4a 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    /* Subtle dotted/halftone overlay matching the bottom bar & UI feel */
+    .bg-dots {
+      background-image: radial-gradient(rgba(56, 189, 248, 0.16) 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+    }
+
+    /* Blueprint grid behind stone tablet */
+    .blueprint-grid {
+      background-color: #0b254a;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.16) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+
+    /* Header text glow */
+    .header-glow {
+      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.65), 0 2px 0 rgba(7, 27, 74, 0.9);
+    }
+
+    /* Stylized main game panel */
+    .crest-card-panel {
+      background: linear-gradient(180deg, #0e3a78 0%, #0c588e 55%, #0d74a8 100%);
+      border: 2px solid #38bdf8;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* Glossy game buttons */
+    .btn-purple {
+      background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+      border: 2px solid #c4b5fd;
+      box-shadow: 0 4px 0 #4c1d95, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+    .btn-purple:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #4c1d95, 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+      border: 2px solid #fbcfe8;
+      box-shadow: 0 4px 0 #9d174d, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+    .btn-pink:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #9d174d, 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border: 2px solid #bae6fd;
+      box-shadow: 0 4px 0 #075985, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .btn-cyan:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #075985;
+    }
+
+    .btn-navy {
+      background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
+      border: 2px solid #60a5fa;
+      box-shadow: 0 4px 0 #172554, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .btn-navy:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #172554;
+    }
+
+    /* Gold-rimmed GR Badge matching screenshot */
+    .gr-badge {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 45%, #b45309 100%);
+      color: #1f2937;
+      border: 1.5px solid #fef9c3;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6), 0 0 8px rgba(251, 191, 36, 0.5);
+      transform: skewX(-10deg);
+    }
+
+    /* Stone tablet bevel look */
+    .stone-tablet {
+      background: linear-gradient(145deg, #b8c7dc 0%, #8ea4c4 55%, #687fa3 100%);
+      border: 2px solid #dbeafe;
+      box-shadow: -4px 6px 0 #475569, 0 10px 18px rgba(0,0,0,0.5);
+    }
+
+    /* Progress bar gradient */
+    .progress-fill {
+      background: linear-gradient(90deg, #10b981 0%, #22d3ee 100%);
+      transition: width 0.3s ease;
+    }
+
+    /* Grade glow animations */
+    .grade-s-plus {
+      background: linear-gradient(135deg, #fef08a, #f59e0b, #ec4899, #38bdf8);
+      background-size: 250% 250%;
+      animation: rainbowShift 3s ease infinite;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.7);
+      color: #0f172a;
+    }
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Custom scrollbar for subtle dark theme */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #071b4a; }
+    ::-webkit-scrollbar-thumb { background: #1e4b8f; border-radius: 9999px; }
+
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-dots flex flex-col items-center pb-28">
+  <!-- Main Mobile-First App Container -->
+  <div class="w-full max-w-md mx-auto flex flex-col min-h-screen relative">
+    <!-- Top Header Bar matching Digimon UP -->
+    <header class="sticky top-0 z-30 bg-[#0b2e73]/95 backdrop-blur-md border-b-2 border-[#38bdf8]/70 shadow-lg px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl font-black tracking-wide header-glow text-white">Crests</h1>
+        <button id="infoBtn" type="button" aria-label="Formula & Notes"
+          class="w-6 h-6 rounded-full bg-sky-400 border-2 border-white text-[#071b4a] font-black text-xs flex items-center justify-center shadow hover:bg-sky-300 transition active:scale-95">
+          i
+        </button>
+      </div>
+      <button id="detailsBtn" type="button"
+        class="btn-navy text-white text-xs font-bold px-4 py-1.5 rounded-lg tracking-wide">
+        Details
+      </button>
+    </header>
+
+    <!-- Blue Decorative Notch matching UI -->
+    <div class="flex justify-center -mt-[2px] mb-3">
+      <div class="w-36 h-4 bg-gradient-to-b from-[#1e88e5] to-[#0d47a1] border-x-2 border-b-2 border-[#60a5fa] rounded-b-xl flex items-center justify-center shadow-md">
+        <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[5px] border-t-white"></div>
+      </div>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="px-3 flex-1 flex flex-col gap-3">
+
+      <!-- Crest Selector Grid (Exact 2-Row Digimon UP layout) -->
+      <section aria-label="Crest Selector" class="flex flex-col items-center gap-2">
+        <!-- Row 1: 6 crests (Courage, Love, Purity, Hope, Kindness, Fate) -->
+        <div id="crestRow1" class="flex items-center justify-center gap-2 w-full"></div>
+        <!-- Row 2: 5 crests (Friendship, Knowledge, Sincerity, Light, Miracles) -->
+        <div id="crestRow2" class="flex items-center justify-center gap-2 w-full"></div>
+      </section>
+
+      <!-- Main Crest Card -->
+      <section class="crest-card-panel rounded-2xl p-3.5 relative overflow-hidden">
+        <!-- Top Half: Stone Tablet + Title/Level/Progress -->
+        <div class="flex items-center gap-3.5 mb-3">
+          <!-- Left: Blueprint Box with GR Badge & Stone Tablet -->
+          <div class="blueprint-grid relative w-24 h-24 rounded-xl border-2 border-[#38bdf8]/80 flex items-center justify-center shrink-0 shadow-inner">
+            <!-- Gold-rimmed GR badge -->
+            <div class="gr-badge absolute top-1 left-1 px-1.5 py-0.5 rounded text-[11px] font-black leading-none z-10 tracking-tighter">
+              GR
+            </div>
+            <!-- Stone Tablet -->
+            <div class="stone-tablet w-16 h-[72px] rounded-md flex items-center justify-center transform -rotate-3">
+              <div id="tabletIconContainer" class="w-11 h-11 flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <!-- Right: Crest Name, Level Input, Progress Bar -->
+          <div class="flex-1 min-w-0">
+            <h2 id="crestTitle" class="text-lg font-extrabold text-cyan-200 drop-shadow leading-tight truncate">
+              Crest of Courage
+            </h2>
+
+            <!-- Level Input -->
+            <div class="flex items-center gap-2 mt-1.5">
+              <label for="crestLevelInput" class="text-xs font-bold text-white/90">Lv.</label>
+              <input id="crestLevelInput" type="number" min="0" max="100" step="1" value="0"
+                class="w-16 bg-[#071b4a]/80 border border-sky-400/80 rounded-md px-2 py-0.5 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-cyan-300" />
+              <span id="rollTypeBadge" class="ml-auto text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/60">
+                UP (Max 4.4%)
+              </span>
+            </div>
+
+            <!-- Progress Bar showing % of max possible roll -->
+            <div class="mt-2.5">
+              <div class="relative w-full h-5 bg-[#06183d] border border-sky-400/60 rounded-full overflow-hidden shadow-inner">
+                <div id="progressFill" class="progress-fill h-full rounded-full" style="width: 0%;"></div>
+                <div id="progressText" class="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                  0.0% of max
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- White Pill Section: Possible Third Stat Dropdown -->
+        <div class="bg-slate-100 rounded-xl px-3 py-2 mb-2.5 shadow-inner border border-white">
+          <label for="statSelect" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5">
+            Possible Third Stat
+          </label>
+          <select id="statSelect"
+            class="w-full bg-transparent text-[#0f172a] font-bold text-sm focus:outline-none cursor-pointer">
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+
+        <!-- Blue Pill Section: Third Stat Value (%) Input -->
+        <div class="bg-[#1b74d6]/90 rounded-xl px-3 py-2 mb-3 border border-sky-300/80 shadow-inner flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <label for="statValueInput" class="text-[11px] font-extrabold text-sky-100 leading-tight">
+              Third Stat Value (%)
+            </label>
+            <span class="text-[10px] text-sky-200/80">Displayed in-game %</span>
+          </div>
+          <div class="flex items-center gap-1 bg-[#071b4a]/70 border border-sky-300/70 rounded-lg px-2.5 py-1">
+            <input id="statValueInput" type="number" min="0" step="0.001" placeholder="39.200"
+              class="w-24 bg-transparent text-right text-base font-black text-white placeholder-sky-300/40 focus:outline-none" />
+            <span class="text-sm font-extrabold text-cyan-300">%</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons: Purple Calculate & Pink Reset -->
+        <div class="flex items-center gap-3">
+          <button id="calculateBtn" type="button"
+            class="btn-purple flex-1 py-2.5 rounded-xl font-extrabold text-sm text-white tracking-wide">
+            Calculate
+          </button>
+          <button id="resetBtn" type="button"
+            class="btn-pink flex-1 py-2.5 rounded-xl font-extrabold text-sm text-white tracking-wide">
+            Reset
+          </button>
+        </div>
+      </section>
+
+      <!-- Grade & Roll Analysis Result Card -->
+      <section id="resultPanel" class="bg-[#09245e]/95 border-2 border-[#38bdf8]/80 rounded-2xl p-3.5 shadow-xl">
+        <div id="resultEmpty" class="text-center py-3 text-sky-200/75 text-xs font-medium">
+          Enter your crest's <span class="text-white font-bold">Third Stat Value (%)</span> above to see your grade.
+        </div>
+
+        <div id="resultContent" class="hidden">
+          <div class="flex items-center justify-between gap-3">
+            <!-- Grade Badge -->
+            <div class="flex items-center gap-3">
+              <div id="gradeBadge" class="w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-black border-2 border-white/80 shadow-lg shrink-0">
+                <span id="gradeLetter" class="text-2xl leading-none">A</span>
+                <span id="gradeLabelShort" class="text-[9px] uppercase tracking-wider mt-0.5">Strong</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="gradeTierText" class="text-base font-black text-white uppercase tracking-wide">Strong</span>
+                  <span id="rareTag" class="hidden text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-400 text-slate-900">
+                    Exceptionally Rare
+                  </span>
+                </div>
+                <p id="baseRollSummary" class="text-xs text-sky-200 font-semibold mt-0.5">
+                  Original Roll: <span class="text-cyan-300 font-black">3.600%</span>
+                </p>
+                <p id="formulaBreakdown" class="text-[11px] text-sky-300/80 font-mono mt-0.5">
+                  39.6 ÷ (10 + 1) = 3.600%
+                </p>
+              </div>
+            </div>
+
+            <!-- % of Max Pill -->
+            <div class="text-right shrink-0">
+              <div id="pctOfMaxBig" class="text-xl font-black text-emerald-300 leading-none">81.8%</div>
+              <div id="pctOfMaxSub" class="text-[10px] font-bold text-sky-200/80 mt-0.5">of 4.40% max</div>
+            </div>
+          </div>
+
+          <!-- Closest Tier Match Info -->
+          <div class="mt-3 pt-2.5 border-t border-sky-400/25 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span id="tierMatchText" class="text-sky-200">
+              Closest Tier: <strong class="text-white">3.60%</strong>
+            </span>
+            <span id="unverifiedTag" class="hidden text-amber-300 font-semibold">
+              *RESIST tiers are unverified community values
+            </span>
+          </div>
+
+          <!-- Deviation Warning -->
+          <div id="deviationWarning" class="hidden mt-2 bg-amber-500/20 border border-amber-400/70 rounded-lg px-2.5 py-1.5 text-[11px] text-amber-100">
+            ⚠️ This calculated roll deviates slightly from the known 10 tier values. Double-check your Crest Level and displayed Third Stat %.
+          </div>
+        </div>
+      </section>
+
+      <!-- Subtle Reminder Banner -->
+      <div class="bg-[#06183d]/90 border border-amber-400/45 rounded-xl px-3 py-2 flex items-start gap-2 text-[11px] text-amber-100/95 shadow">
+        <span class="text-sm leading-none mt-0.5">💡</span>
+        <p class="leading-snug">
+          <strong class="text-amber-300">Important:</strong> A high roll on a useless stat is still a useless stat. Prioritize the effect you need before chasing perfect numbers.
+        </p>
+      </div>
+
+      <!-- Saved History Panel (persisted in localStorage) -->
+      <section class="bg-[#09245e]/90 border-2 border-[#38bdf8]/50 rounded-2xl p-3 mb-2">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-200 flex items-center gap-1.5">
+            Saved History
+            <span id="historyCount" class="bg-sky-500/30 text-sky-100 px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+          </h3>
+          <button id="clearHistoryBtn" type="button"
+            class="text-[10px] font-bold text-pink-300 hover:text-pink-200 underline hidden">
+            Clear All
+          </button>
+        </div>
+
+        <div id="historyList" class="flex flex-col gap-2 max-h-64 overflow-y-auto pr-0.5">
+          <p class="text-center text-xs text-sky-300/60 py-3">
+            No crests saved yet. Calculate a roll and tap <strong>Save to History</strong> below to compare!
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Fixed Action Bar matching Digimon UP -->
+    <footer class="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
+      <div class="w-full max-w-md bg-[#06183d]/95 backdrop-blur-md border-t-2 border-[#38bdf8]/70 px-3 py-2.5 flex items-center gap-2.5 pointer-events-auto shadow-[0_-6px_20px_rgba(0,0,0,0.5)]">
+        <button id="saveHistoryBtn" type="button"
+          class="btn-cyan flex-1 py-2.5 rounded-xl font-extrabold text-sm text-white tracking-wide">
+          Save to History
+        </button>
+        <button id="rollTableBtn" type="button"
+          class="btn-navy flex-1 py-2.5 rounded-xl font-extrabold text-sm text-white tracking-wide">
+          Roll Table
+        </button>
+      </div>
+    </footer>
+
+  </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-500 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-full shadow-xl border-2 border-white opacity-0 pointer-events-none transition-opacity duration-200">
+    Saved to History!
+  </div>
+  <!-- Modal: Info / Formula & Notes -->
+  <div id="infoModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-[#0b2b6b] border-2 border-sky-400 rounded-2xl w-full max-w-sm max-h-[85vh] overflow-y-auto shadow-2xl p-4 relative">
+      <div class="flex items-center justify-between border-b border-sky-400/30 pb-2 mb-3">
+        <h2 class="text-base font-black text-cyan-200">Formula & Notes</h2>
+        <button data-close-modal="infoModal" type="button" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-sky-100 leading-relaxed">
+        <p>The third stat on a fused <strong>GR Crest</strong> increases every time you level it up. To find out how good the original roll was, undo the levelling:</p>
+        <div class="bg-[#071b4a] border border-sky-400/50 rounded-xl p-2.5 font-mono text-center text-cyan-300 font-bold">
+          Displayed Third Stat ÷ (Crest Level + 1) = Original Roll
+        </div>
+        <div class="bg-[#071b4a]/60 rounded-xl p-2.5 space-y-1.5">
+          <div class="font-bold text-white">Examples:</div>
+          <p>• Level 10 Crest with 39.6% bonus:<br><span class="font-mono text-emerald-300">39.6 ÷ 11 = 3.60% original roll</span></p>
+          <p>• Level 20 Crest with 50.4% bonus:<br><span class="font-mono text-emerald-300">50.4 ÷ 21 = 2.40% original roll</span></p>
+        </div>
+        <p><strong class="text-amber-300">Rarity Note:</strong> The <span class="font-bold">2.00% / 4.00%</span> and <span class="font-bold">2.20% / 4.40%</span> rolls are exceptionally rare.</p>
+        <p><strong class="text-amber-300">Unverified RESIST:</strong> The 10 RESIST tiers are unverified community values because fewer players use RESIST stats.</p>
+      </div>
+    </div>
+  </div>
+  <!-- Modal: Details / Full Roll Tier Reference Table -->
+  <div id="tableModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-[#0b2b6b] border-2 border-sky-400 rounded-2xl w-full max-w-sm max-h-[85vh] overflow-y-auto shadow-2xl p-4">
+      <div class="flex items-center justify-between border-b border-sky-400/30 pb-2 mb-3">
+        <h2 class="text-base font-black text-cyan-200">GR Roll Tier Table</h2>
+        <button data-close-modal="tableModal" type="button" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+      </div>
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-sky-400/40 text-sky-200">
+            <th class="py-1.5 px-1">UP</th>
+            <th class="py-1.5 px-1">RESIST*</th>
+            <th class="py-1.5 px-1 text-right">% Max</th>
+            <th class="py-1.5 px-1 text-right">Grade</th>
+          </tr>
+        </thead>
+        <tbody id="tierTableBody" class="divide-y divide-sky-400/15"></tbody>
+      </table>
+      <p class="text-[10px] text-amber-200/90 mt-3 leading-snug">
+        *RESIST values are unverified community tiers. Percentage of max is calculated as <span class="font-mono">Original Roll ÷ Max × 100</span>.
+      </p>
+    </div>
+  </div>
+  <script>
+    // =========================================================================
+    // DATA: Exact Crest Types, Colors, Possible Stats & SVG Icons
+    // =========================================================================
+    const CRESTS = [
+      {
+        id: 'courage',
+        name: 'Courage',
+        color: '#f97316',
+        row: 1,
+        stats: [
+          { name: 'Normal Attack Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Normal Attack Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Combo Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Combo Damage RESIST', type: 'RESIST', max: 2.2 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <g fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M32 6 L36 16 L28 16 Z"/>
+            <path d="M32 58 L36 48 L28 48 Z"/>
+            <path d="M6 32 L16 28 L16 36 Z"/>
+            <path d="M58 32 L48 28 L48 36 Z"/>
+            <path d="M13 13 L22 17 L17 22 Z"/>
+            <path d="M51 51 L42 47 L47 42 Z"/>
+            <path d="M51 13 L47 22 L42 17 Z"/>
+            <path d="M13 51 L17 42 L22 47 Z"/>
+          </g>
+          <circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="5"/>
+          <circle cx="32" cy="32" r="5" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        id: 'love',
+        name: 'Love',
+        color: '#ef4444',
+        row: 1,
+        stats: [
+          { name: 'Skill Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Skill Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Support Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Support Damage RESIST', type: 'RESIST', max: 2.2 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <path d="M32 54 C14 40 8 28 12 18 C15 11 24 9 32 18 C40 9 49 11 52 18 C56 28 50 40 32 54 Z" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"/>
+          <circle cx="24" cy="24" r="3.5" fill="currentColor"/>
+          <path d="M32 28 C37 22 44 26 40 33" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'purity',
+        name: 'Purity',
+        color: '#84cc16',
+        row: 1,
+        stats: [
+          { name: 'Normal Attack Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Combo Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Counterattack Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Critical Damage RESIST', type: 'RESIST', max: 2.2 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <path d="M32 8 C32 8 14 28 14 40 C14 50 22 57 32 57 C42 57 50 50 50 40 C50 28 32 8 32 8 Z" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"/>
+          <circle cx="32" cy="41" r="6" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        id: 'hope',
+        name: 'Hope',
+        color: '#facc15',
+        row: 1,
+        stats: [
+          { name: 'Counterattack Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Critical Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Skill Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Support Damage RESIST', type: 'RESIST', max: 2.2 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <g stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+            <line x1="32" y1="6" x2="32" y2="12"/>
+            <line x1="18" y1="12" x2="22" y2="16"/>
+            <line x1="46" y1="12" x2="42" y2="16"/>
+            <line x1="13" y1="24" x2="19" y2="24"/>
+            <line x1="51" y1="24" x2="45" y2="24"/>
+          </g>
+          <circle cx="32" cy="22" r="5" fill="currentColor"/>
+          <path d="M22 30 H42 L48 54 H16 Z" fill="currentColor"/>
+          <path d="M28 54 V46 M36 54 V46" stroke="#0b254a" stroke-width="3"/>
+        </svg>`
+      },
+      {
+        id: 'kindness',
+        name: 'Kindness',
+        color: '#f472b6',
+        row: 1,
+        stats: [
+          { name: 'Counterattack Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Counterattack Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Critical Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Critical Damage RESIST', type: 'RESIST', max: 2.2 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <path d="M32 56 C18 46 14 34 18 22 C22 10 38 8 44 18 C48 26 42 36 32 36 C25 36 22 30 26 24 C29 20 35 21 36 25" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M28 54 C38 48 46 38 44 28" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'fate',
+        name: 'Fate',
+        color: '#eab308',
+        row: 1,
+        stats: [
+          { name: 'Normal Attack Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Combo Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Skill Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Support Damage UP', type: 'UP', max: 4.4 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <path d="M18 42 C10 42 8 34 10 26 C12 18 22 18 28 28 L36 36 C42 46 52 46 54 38 C56 30 54 22 46 22 C38 22 32 32 32 32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="19" cy="30" r="3" fill="currentColor"/>
+          <circle cx="45" cy="34" r="3" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        id: 'friendship',
+        name: 'Friendship',
+        color: '#38bdf8',
+        row: 2,
+        stats: [
+          { name: 'Counterattack Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Counterattack Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Critical Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Critical Damage RESIST', type: 'RESIST', max: 2.2 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <path d="M8 32 H18 M46 32 H56" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="M18 32 C18 21 24 16 32 16 C40 16 46 21 46 32 C46 43 40 48 32 48 C24 48 18 43 18 32 Z" fill="none" stroke="currentColor" stroke-width="5"/>
+          <path d="M24 32 C24 26 32 26 32 32 C32 38 40 38 40 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="27" cy="28" r="2.2" fill="currentColor"/>
+          <circle cx="37" cy="36" r="2.2" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        id: 'knowledge',
+        name: 'Knowledge',
+        color: '#c084fc',
+        row: 2,
+        stats: [
+          { name: 'Normal Attack Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Combo Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Counterattack Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Critical Damage UP', type: 'UP', max: 4.4 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <circle cx="20" cy="32" r="10" fill="none" stroke="currentColor" stroke-width="5.5"/>
+          <circle cx="20" cy="32" r="3.5" fill="currentColor"/>
+          <line x1="30" y1="32" x2="48" y2="32" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="48" cy="32" r="7" fill="none" stroke="currentColor" stroke-width="5.5"/>
+        </svg>`
+      },
+      {
+        id: 'sincerity',
+        name: 'Sincerity',
+        color: '#cbd5e1',
+        row: 2,
+        stats: [
+          { name: 'Normal Attack Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Combo Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Skill Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Support Damage UP', type: 'UP', max: 4.4 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <path d="M27 10 H37 V26 H48 V16 H54 V48 H48 V38 H37 V54 H27 V38 H16 V48 H10 V16 H16 V26 H27 Z" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        id: 'light',
+        name: 'Light',
+        color: '#f9a8d4',
+        row: 2,
+        stats: [
+          { name: 'Counterattack Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Critical Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Skill Damage RESIST', type: 'RESIST', max: 2.2 },
+          { name: 'Support Damage RESIST', type: 'RESIST', max: 2.2 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <g stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
+            <line x1="32" y1="6" x2="32" y2="58"/>
+            <line x1="6" y1="32" x2="58" y2="32"/>
+            <line x1="13" y1="13" x2="51" y2="51"/>
+            <line x1="51" y1="13" x2="13" y2="51"/>
+          </g>
+          <circle cx="32" cy="32" r="9" fill="#0b254a" stroke="currentColor" stroke-width="4"/>
+          <circle cx="32" cy="32" r="3.5" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        id: 'miracles',
+        name: 'Miracles',
+        color: '#fde047',
+        row: 2,
+        stats: [
+          { name: 'Normal Attack Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Combo Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Counterattack Damage UP', type: 'UP', max: 4.4 },
+          { name: 'Critical Damage UP', type: 'UP', max: 4.4 }
+        ],
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <path d="M32 10 L38 22 L32 30 L26 22 Z" fill="currentColor"/>
+          <path d="M12 22 L28 36 L22 44 L10 34 Z" fill="currentColor"/>
+          <path d="M52 22 L36 36 L42 44 L54 34 Z" fill="currentColor"/>
+          <path d="M18 46 L26 38 L32 48 L38 38 L46 46 L32 56 Z" fill="currentColor"/>
+        </svg>`
+      }
+    ];
+
+    const UP_TIERS = [2.40, 2.64, 2.80, 3.08, 3.20, 3.52, 3.60, 3.96, 4.00, 4.40];
+    const RESIST_TIERS = [1.20, 1.32, 1.40, 1.54, 1.60, 1.76, 1.80, 1.98, 2.00, 2.20];
+
+    let selectedCrestId = 'courage';
+    let lastResult = null;
+    const STORAGE_KEY = 'digimon_up_gr_crest_history_v1';
+
+    const crestRow1 = document.getElementById('crestRow1');
+    const crestRow2 = document.getElementById('crestRow2');
+    const tabletIconContainer = document.getElementById('tabletIconContainer');
+    const crestTitle = document.getElementById('crestTitle');
+    const crestLevelInput = document.getElementById('crestLevelInput');
+    const statSelect = document.getElementById('statSelect');
+    const statValueInput = document.getElementById('statValueInput');
+    const rollTypeBadge = document.getElementById('rollTypeBadge');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const saveHistoryBtn = document.getElementById('saveHistoryBtn');
+    const rollTableBtn = document.getElementById('rollTableBtn');
+    const detailsBtn = document.getElementById('detailsBtn');
+    const infoBtn = document.getElementById('infoBtn');
+    const resultEmpty = document.getElementById('resultEmpty');
+    const resultContent = document.getElementById('resultContent');
+    const gradeBadge = document.getElementById('gradeBadge');
+    const gradeLetter = document.getElementById('gradeLetter');
+    const gradeLabelShort = document.getElementById('gradeLabelShort');
+    const gradeTierText = document.getElementById('gradeTierText');
+    const rareTag = document.getElementById('rareTag');
+    const baseRollSummary = document.getElementById('baseRollSummary');
+    const formulaBreakdown = document.getElementById('formulaBreakdown');
+    const pctOfMaxBig = document.getElementById('pctOfMaxBig');
+    const pctOfMaxSub = document.getElementById('pctOfMaxSub');
+    const tierMatchText = document.getElementById('tierMatchText');
+    const unverifiedTag = document.getElementById('unverifiedTag');
+    const deviationWarning = document.getElementById('deviationWarning');
+    const historyList = document.getElementById('historyList');
+    const historyCount = document.getElementById('historyCount');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const toast = document.getElementById('toast');
+
+    function getGradeInfo(baseRoll, type) {
+      const equivUp = type === 'RESIST' ? baseRoll * 2 : baseRoll;
+      if (equivUp >= 4.30) return { letter: 'S+', label: 'Maximum Possible', short: 'Perfect', rare: true, badgeClass: 'grade-s-plus' };
+      if (equivUp >= 3.99) return { letter: 'S', label: 'Excellent', short: 'Excellent', rare: true, badgeClass: 'bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950 shadow-[0_0_16px_rgba(251,191,36,0.65)]' };
+      if (equivUp >= 3.56) return { letter: 'A', label: 'Strong', short: 'Strong', rare: false, badgeClass: 'bg-gradient-to-br from-cyan-300 to-blue-600 text-white shadow-[0_0_14px_rgba(56,189,248,0.55)]' };
+      if (equivUp >= 3.00) return { letter: 'B', label: 'Decent', short: 'Decent', rare: false, badgeClass: 'bg-gradient-to-br from-emerald-300 to-green-600 text-white shadow-[0_0_12px_rgba(52,211,153,0.45)]' };
+      if (equivUp >= 2.55) return { letter: 'C', label: 'Low', short: 'Low', rare: false, badgeClass: 'bg-gradient-to-br from-orange-300 to-orange-600 text-white shadow-[0_0_12px_rgba(251,146,60,0.4)]' };
+      return { letter: 'D', label: 'Lowest Possible', short: 'Lowest', rare: false, badgeClass: 'bg-gradient-to-br from-rose-400 to-red-700 text-white shadow-[0_0_12px_rgba(244,63,94,0.4)]' };
+    }
+
+    function findClosestTier(value, tiers) {
+      let closest = tiers[0];
+      let minDiff = Math.abs(value - closest);
+      for (let i = 1; i < tiers.length; i++) {
+        const diff = Math.abs(value - tiers[i]);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closest = tiers[i];
+        }
+      }
+      return { closest, diff: minDiff };
+    }
+
+    function renderCrestSelector() {
+      crestRow1.innerHTML = '';
+      crestRow2.innerHTML = '';
+      CRESTS.forEach(crest => {
+        const isActive = crest.id === selectedCrestId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = `Crest of ${crest.name}`;
+        btn.setAttribute('aria-label', `Select Crest of ${crest.name}`);
+        btn.className = `w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center p-2 transition-all duration-150 ${
+          isActive ? 'bg-[#0f3c84] scale-105' : 'bg-[#071f4d]/90 border border-slate-600/60 opacity-75 hover:opacity-100'
+        }`;
+        if (isActive) {
+          btn.style.border = `2.5px solid ${crest.color}`;
+          btn.style.boxShadow = `0 0 12px ${crest.color}99, inset 0 0 8px ${crest.color}44`;
+        }
+        btn.style.color = crest.color;
+        btn.innerHTML = crest.svg;
+        btn.addEventListener('click', () => selectCrest(crest.id));
+        if (crest.row === 1) crestRow1.appendChild(btn);
+        else crestRow2.appendChild(btn);
+      });
+    }
+
+    function selectCrest(crestId, preferredStatName = null) {
+      selectedCrestId = crestId;
+      const crest = CRESTS.find(c => c.id === crestId);
+      if (!crest) return;
+      renderCrestSelector();
+      crestTitle.textContent = `Crest of ${crest.name}`;
+      tabletIconContainer.style.color = crest.color;
+      tabletIconContainer.style.filter = `drop-shadow(0 0 6px ${crest.color})`;
+      tabletIconContainer.innerHTML = crest.svg;
+      statSelect.innerHTML = '';
+      crest.stats.forEach(stat => {
+        const opt = document.createElement('option');
+        opt.value = stat.name;
+        opt.textContent = stat.name;
+        opt.dataset.type = stat.type;
+        opt.dataset.max = stat.max;
+        statSelect.appendChild(opt);
+      });
+      if (preferredStatName) statSelect.value = preferredStatName;
+      updateRollTypeBadge();
+      calculateRoll();
+    }
+
+    function updateRollTypeBadge() {
+      const opt = statSelect.selectedOptions[0];
+      if (!opt) return;
+      const type = opt.dataset.type;
+      const max = Number(opt.dataset.max).toFixed(1);
+      if (type === 'UP') {
+        rollTypeBadge.textContent = `UP (Max ${max}%)`;
+        rollTypeBadge.className = 'ml-auto text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/60';
+      } else {
+        rollTypeBadge.textContent = `RESIST (Max ${max}%)`;
+        rollTypeBadge.className = 'ml-auto text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 border border-cyan-300/60';
+      }
+    }
+
+    function calculateRoll() {
+      const crest = CRESTS.find(c => c.id === selectedCrestId);
+      const opt = statSelect.selectedOptions[0];
+      if (!crest || !opt) return;
+      const levelRaw = parseFloat(crestLevelInput.value);
+      const level = Number.isNaN(levelRaw) || levelRaw < 0 ? 0 : Math.floor(levelRaw);
+      const valueRaw = parseFloat(statValueInput.value);
+      if (Number.isNaN(valueRaw) || valueRaw <= 0) {
+        lastResult = null;
+        resultEmpty.classList.remove('hidden');
+        resultContent.classList.add('hidden');
+        progressFill.style.width = '0%';
+        progressText.textContent = '0.0% of max';
+        return;
+      }
+      const type = opt.dataset.type;
+      const maxRoll = parseFloat(opt.dataset.max);
+      const tiers = type === 'UP' ? UP_TIERS : RESIST_TIERS;
+      const baseRoll = valueRaw / (level + 1);
+      const pctOfMax = (baseRoll / maxRoll) * 100;
+      const clampedPct = Math.max(0, Math.min(100, pctOfMax));
+      const { closest, diff } = findClosestTier(baseRoll, tiers);
+      const grade = getGradeInfo(closest, type);
+      const isDeviating = diff > (type === 'UP' ? 0.04 : 0.025);
+
+      progressFill.style.width = `${clampedPct.toFixed(1)}%`;
+      progressText.textContent = `${pctOfMax.toFixed(1)}% of max`;
+      resultEmpty.classList.add('hidden');
+      resultContent.classList.remove('hidden');
+      gradeBadge.className = `w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-black border-2 border-white/80 shrink-0 ${grade.badgeClass}`;
+      gradeLetter.textContent = grade.letter;
+      gradeLabelShort.textContent = grade.short;
+      gradeTierText.textContent = grade.label;
+      rareTag.classList.toggle('hidden', !grade.rare);
+      baseRollSummary.innerHTML = `Original Roll: <span class="text-cyan-300 font-black">${baseRoll.toFixed(3)}%</span>`;
+      formulaBreakdown.textContent = `${valueRaw} ÷ (${level} + 1) = ${baseRoll.toFixed(3)}%`;
+      pctOfMaxBig.textContent = `${pctOfMax.toFixed(1)}%`;
+      pctOfMaxSub.textContent = `of ${maxRoll.toFixed(2)}% max`;
+      tierMatchText.innerHTML = `Closest Tier: <strong class="text-white">${closest.toFixed(2)}%</strong>`;
+      unverifiedTag.classList.toggle('hidden', type !== 'RESIST');
+      deviationWarning.classList.toggle('hidden', !isDeviating);
+
+      lastResult = {
+        id: (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
+        crestId: crest.id,
+        crestName: crest.name,
+        crestColor: crest.color,
+        level,
+        statName: opt.value,
+        type,
+        displayedValue: valueRaw,
+        baseRoll,
+        closestTier: closest,
+        pctOfMax,
+        gradeLetter: grade.letter,
+        gradeLabel: grade.label,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+    }
+
+    function renderTierTable() {
+      const tbody = document.getElementById('tierTableBody');
+      tbody.innerHTML = '';
+      for (let i = UP_TIERS.length - 1; i >= 0; i--) {
+        const up = UP_TIERS[i];
+        const res = RESIST_TIERS[i];
+        const pct = ((up / 4.4) * 100).toFixed(1).replace(/\.0$/, '');
+        const grade = getGradeInfo(up, 'UP');
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/5';
+        tr.innerHTML = `
+          <td class="py-1.5 px-1 font-bold text-white">${up.toFixed(2)}%</td>
+          <td class="py-1.5 px-1 font-semibold text-cyan-200">${res.toFixed(2)}%</td>
+          <td class="py-1.5 px-1 text-right font-mono text-emerald-300">${pct}%</td>
+          <td class="py-1.5 px-1 text-right">
+            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-black ${grade.badgeClass}">
+              ${grade.letter}
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveHistory(items) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+      catch (e) { console.error('Failed to save history', e); }
+    }
+
+    function renderHistory() {
+      const items = getHistory();
+      historyCount.textContent = items.length;
+      clearHistoryBtn.classList.toggle('hidden', items.length === 0);
+      if (items.length === 0) {
+        historyList.innerHTML = `
+          <p class="text-center text-xs text-sky-300/60 py-3">
+            No crests saved yet. Calculate a roll and tap <strong>Save to History</strong> below to compare!
+          </p>
+        `;
+        return;
+      }
+      historyList.innerHTML = '';
+      items.forEach(item => {
+        const crest = CRESTS.find(c => c.id === item.crestId);
+        const grade = getGradeInfo(item.closestTier, item.type);
+        const row = document.createElement('div');
+        row.className = 'bg-[#071b4a]/90 border border-sky-400/35 rounded-xl p-2.5 flex items-center gap-2.5';
+        row.innerHTML = `
+          <div class="w-9 h-9 rounded-lg blueprint-grid border border-sky-400/50 p-1.5 shrink-0 flex items-center justify-center" style="color:${item.crestColor}">
+            ${crest ? crest.svg : ''}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold text-white truncate">${item.crestName}</span>
+              <span class="text-[10px] font-bold text-sky-300">Lv.${item.level}</span>
+            </div>
+            <div class="text-[10px] text-cyan-200 truncate">${item.statName}</div>
+            <div class="text-[10px] text-sky-300/80 font-mono">
+              ${item.displayedValue.toFixed(3)}% → <strong class="text-emerald-300">${item.baseRoll.toFixed(2)}%</strong> (${item.pctOfMax.toFixed(1)}%)
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center font-black text-xs ${grade.badgeClass}">
+              ${item.gradeLetter}
+            </span>
+            <button data-delete-id="${item.id}" type="button" aria-label="Delete entry"
+              class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 text-xs font-bold flex items-center justify-center border border-rose-400/40">
+              ✕
+            </button>
+          </div>
+        `;
+        const deleteBtn = row.querySelector('[data-delete-id]');
+        deleteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetId = String(deleteBtn.dataset.deleteId);
+          const updated = getHistory().filter(i => String(i.id) !== targetId);
+          saveHistory(updated);
+          renderHistory();
+        });
+        historyList.appendChild(row);
+      });
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 1800);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+
+    statSelect.addEventListener('change', () => { updateRollTypeBadge(); calculateRoll(); });
+    crestLevelInput.addEventListener('input', calculateRoll);
+    statValueInput.addEventListener('input', calculateRoll);
+    calculateBtn.addEventListener('click', calculateRoll);
+    resetBtn.addEventListener('click', () => { crestLevelInput.value = 0; statValueInput.value = ''; calculateRoll(); });
+    saveHistoryBtn.addEventListener('click', () => {
+      if (!lastResult) { showToast('Enter a stat value first!'); return; }
+      const items = getHistory();
+      items.unshift(lastResult);
+      saveHistory(items.slice(0, 50));
+      renderHistory();
+      showToast('Saved to History!');
+    });
+    clearHistoryBtn.addEventListener('click', () => { saveHistory([]); renderHistory(); });
+    infoBtn.addEventListener('click', () => openModal('infoModal'));
+    detailsBtn.addEventListener('click', () => openModal('tableModal'));
+    rollTableBtn.addEventListener('click', () => openModal('tableModal'));
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+    ['infoModal', 'tableModal'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
+    });
+
+    // Initialize App
+    renderTierTable();
+    renderHistory();
+    selectCrest('courage');
+  </script>
+</body>
+</html>
