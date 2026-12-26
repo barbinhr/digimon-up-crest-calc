@@ -320,15 +320,25 @@
 
       <!-- Saved History Panel (persisted in localStorage) -->
       <section class="bg-[#09245e]/90 border-2 border-[#38bdf8]/50 rounded-2xl p-3 mb-2">
-        <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center justify-between mb-2 gap-2">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-200 flex items-center gap-1.5">
             Saved History
             <span id="historyCount" class="bg-sky-500/30 text-sky-100 px-1.5 py-0.5 rounded-full text-[10px]">0</span>
           </h3>
-          <button id="clearHistoryBtn" type="button"
-            class="text-[10px] font-bold text-pink-300 hover:text-pink-200 underline hidden">
-            Clear All
-          </button>
+          <div class="flex items-center gap-2.5">
+            <button id="expandHistoryBtn" type="button"
+              class="text-[10px] font-bold text-cyan-300 hover:text-cyan-100 underline hidden">
+              Expand
+            </button>
+            <button id="exportHistoryBtn" type="button"
+              class="text-[10px] font-bold text-emerald-300 hover:text-emerald-100 underline hidden">
+              Export .txt
+            </button>
+            <button id="clearHistoryBtn" type="button"
+              class="text-[10px] font-bold text-pink-300 hover:text-pink-200 underline hidden">
+              Clear All
+            </button>
+          </div>
         </div>
 
         <div id="historyList" class="flex flex-col gap-2 max-h-64 overflow-y-auto pr-0.5">
@@ -624,6 +634,7 @@
 
     let selectedCrestId = 'courage';
     let lastResult = null;
+    let isHistoryExpanded = false;
     const STORAGE_KEY = 'digimon_up_gr_crest_history_v1';
 
     const crestRow1 = document.getElementById('crestRow1');
@@ -658,6 +669,8 @@
     const deviationWarning = document.getElementById('deviationWarning');
     const historyList = document.getElementById('historyList');
     const historyCount = document.getElementById('historyCount');
+    const expandHistoryBtn = document.getElementById('expandHistoryBtn');
+    const exportHistoryBtn = document.getElementById('exportHistoryBtn');
     const clearHistoryBtn = document.getElementById('clearHistoryBtn');
     const toast = document.getElementById('toast');
 
@@ -842,8 +855,15 @@
     function renderHistory() {
       const items = getHistory();
       historyCount.textContent = items.length;
-      clearHistoryBtn.classList.toggle('hidden', items.length === 0);
-      if (items.length === 0) {
+      const hasItems = items.length > 0;
+      clearHistoryBtn.classList.toggle('hidden', !hasItems);
+      exportHistoryBtn.classList.toggle('hidden', !hasItems);
+      expandHistoryBtn.classList.toggle('hidden', items.length <= 3);
+
+      if (!hasItems) {
+        isHistoryExpanded = false;
+        historyList.classList.add('max-h-64', 'overflow-y-auto');
+        expandHistoryBtn.textContent = 'Expand';
         historyList.innerHTML = `
           <p class="text-center text-xs text-sky-300/60 py-3">
             No crests saved yet. Calculate a roll and tap <strong>Save to History</strong> below to compare!
@@ -851,6 +871,7 @@
         `;
         return;
       }
+
       historyList.innerHTML = '';
       items.forEach(item => {
         const crest = CRESTS.find(c => c.id === item.crestId);
@@ -921,6 +942,43 @@
       saveHistory(items.slice(0, 50));
       renderHistory();
       showToast('Saved to History!');
+    });
+    expandHistoryBtn.addEventListener('click', () => {
+      isHistoryExpanded = !isHistoryExpanded;
+      historyList.classList.toggle('max-h-64', !isHistoryExpanded);
+      historyList.classList.toggle('overflow-y-auto', !isHistoryExpanded);
+      expandHistoryBtn.textContent = isHistoryExpanded ? 'Collapse' : 'Expand';
+    });
+    exportHistoryBtn.addEventListener('click', () => {
+      const items = getHistory();
+      if (items.length === 0) {
+        showToast('No saved crests to export!');
+        return;
+      }
+      const lines = [
+        'Digimon UP - Saved GR Crest Rolls',
+        `Exported: ${new Date().toLocaleString()}`,
+        '----------------------------------------',
+        ''
+      ];
+      items.forEach((item, index) => {
+        lines.push(
+          `${index + 1}. Crest of ${item.crestName} (Lv.${item.level}) — Grade: ${item.gradeLetter} (${item.gradeLabel})`,
+          `   Stat: ${item.statName}`,
+          `   Displayed: ${item.displayedValue.toFixed(3)}% -> Original Roll: ${item.baseRoll.toFixed(2)}% (${item.pctOfMax.toFixed(1)}% of max)`,
+          ''
+        );
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `digimon-up-gr-crests-${new Date().toISOString().slice(0, 10)}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported .txt file!');
     });
     clearHistoryBtn.addEventListener('click', () => { saveHistory([]); renderHistory(); });
     infoBtn.addEventListener('click', () => openModal('infoModal'));
